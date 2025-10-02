@@ -7,7 +7,20 @@ class MoviesController < ApplicationController
   end
 
   def index
-    @movies = Movie.all
+    @all_ratings = Movie.all_ratings
+    
+    # Get the selected ratings from params, default to all if none selected
+    if params[:ratings].present?
+      @ratings_to_show = params[:ratings].keys
+    else
+      @ratings_to_show = @all_ratings
+    end
+    
+    # Get the sort parameter, default to title
+    @sort_by = params[:sort_by] || 'title'
+    
+    # Filter movies based on selected ratings and sort them
+    @movies = Movie.with_ratings(@ratings_to_show).order(@sort_by)
   end
 
   def new
